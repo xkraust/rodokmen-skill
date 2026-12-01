@@ -119,6 +119,50 @@ def fit(text, avail, fmax, fmin):
     return max(fmin, min(fmax, avail / (0.56 * max(len(text), 1))))
 
 
+def center_texts(name, yrs):
+    """Střed vějíře: jméno zalomené do řádků (rodné příjmení „roz. …“ zvlášť, příliš dlouhé jméno na mezeře
+    nejblíž polovině) a velikost písma každého řádku podle šířky kruhu ve výšce, kde řádek leží."""
+    R = RINGS[0][1]
+    main, _, born = name.partition(" roz. ")
+    parts = [main]
+    if 0.56 * 28 * len(main) > 2 * R - 40 and " " in main:   # nevejde se ani při nejmenším písmu
+        sp = [i for i, c in enumerate(main) if c == " "]
+        i = min(sp, key=lambda i: abs(i - len(main) / 2))
+        parts = [main[:i], main[i + 1:]]
+    # (text, max, min, šířka znaku, atributy)
+    # min. velikost 20 je nouzová – běžná jména se po zalomení vejdou při 28 a víc
+    lines = [(t, 44, 20, 0.56, 'font-weight="700" fill="#FFF8EE"') for t in parts]
+    if born:
+        lines.append(("roz. " + born, 34, 20, 0.52, 'fill="#F1E3CF"'))
+    if yrs:
+        lines.append((yrs, 34, 24, 0.52, 'fill="#F1E3CF"'))
+    sizes = [l[1] for l in lines]
+    for _ in range(6):   # zmenšení mění výšku bloku, a tím i šířku tětivy – několikrát přepočítat
+        y = -sum(s * 1.2 for s in sizes) / 2
+        new = []
+        for (t, fmax, fmin, cw, _), s in zip(lines, sizes):
+            d = max(abs(y), abs(y + s * 1.2))
+            width = 2 * math.sqrt(max(R * R - d * d, 0)) - 40
+            new.append(max(fmin, min(fmax, width / (cw * max(len(t), 1)))))
+            y += s * 1.2
+        n = len(parts)
+        new[:n] = [min(new[:n])] * n             # řádky jednoho jména stejně velké
+        if born:                                  # rodné příjmení vždy menší než jméno
+            new[n] = min(new[n], new[0] * 0.85)
+        if yrs:                                   # roky ne větší než jméno
+            new[-1] = min(new[-1], max(24, new[0]))
+        new =[round(s, 1) for s in new]
+        if new == sizes:
+            break
+        sizes = new
+    y, base = -sum(s * 1.2 for s in sizes) / 2, []
+    for s in sizes:
+        base.append(y + s * 0.95)
+        y += s * 1.2
+    return [f'<text x="{CX}" y="{CY + b:.1f}" text-anchor="middle" font-size="{s:.1f}" {a}>{html.escape(t)}</text>'
+            for (t, _, _, _, a), s, b in zip(lines, sizes, base)]
+
+
 paths, defs, texts, links = [], [], [], []
 slots = sorted({k for k in P if gen(k) < len(RINGS)} |   # vějíř má 11 prstenců (generace 0–10); starší předky vynech
                {c for k in P for c in (2 * k, 2 * k + 1) if gen(c) <= 10 and k in P})
@@ -140,8 +184,7 @@ for k in slots:
     unknown = st == "unk"
     style = 'font-style="italic" fill="#8A8278"' if unknown else ('font-style="italic" fill="#2B2620"' if st in ("prob", "mh") else 'fill="#1F1A15"')
     if g == 0:
-        texts.append(f'<text x="{CX}" y="{CY - 8}" text-anchor="middle" font-size="44" font-weight="700" fill="#FFF8EE">{html.escape(name)}</text>')
-        texts.append(f'<text x="{CX}" y="{CY + 46}" text-anchor="middle" font-size="34" fill="#F1E3CF">{html.escape(yrs)}</text>')
+        texts.extend(center_texts(name, yrs))
         continue
     am = (a0 + a1) / 2
     if g <= 4:   # tangential text on arcs

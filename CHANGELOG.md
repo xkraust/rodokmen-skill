@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.9 – 1. 12. 2026
+
+**Opravy**
+- Dlouhé jméno ve středu vějíře už nepřetéká přes okraj kruhu: rodné příjmení („roz. …“) se zalomí na vlastní
+  řádek, příliš dlouhé jméno se rozdělí na dva řádky a písmo se zmenší podle místa v kruhu.
+
 ## 0.13.8 – 26. 11. 2026
 
 **Návody**
