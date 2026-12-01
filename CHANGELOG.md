@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.10 – 1. 12. 2026
+
+**Opravy**
+- Výzkumný deník na webu se vejde na šířku stránky: dlouhé názvy souborů a odkazy bez mezer se zalomí a tabulka
+  už neutíká za pravý okraj (poslední sloupce byly useknuté). Číslo a datum zůstávají na jednom řádku.
+
 ## 0.13.9 – 1. 12. 2026
 
 **Opravy**

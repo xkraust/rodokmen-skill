@@ -95,6 +95,9 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--paper); }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
+/* dlouhé názvy souborů a odkazy bez mezer (nemcice_snatek_…_1921.jpg) jinak roztáhnou tabulku přes okraj stránky */
+.table-box td { overflow-wrap: anywhere; }
+.denik td:nth-child(-n+2) { white-space: nowrap; }   /* deník: číslo a datum na jeden řádek */
 
 /* fan */
 .fan-wrap { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: auto; max-height: 92vh; }
