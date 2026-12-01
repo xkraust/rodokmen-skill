@@ -83,3 +83,31 @@ export function factWithAge(fact, birth) {
   const age = ageAt(birth, ev);
   return age ? `${fact.slice(0, ev.end)} (${age})${fact.slice(ev.end)}` : fact;
 }
+
+// Rozdělení poznámky na věty (každá na nový řádek). Tečka končí větu jen před velkým písmenem (i za „ nebo „(“) a jen
+// po skutečném konci věty: slovo s aspoň 3 písmeny, které není zkratka (roz., Hor., neb., fol. …), číslo s aspoň
+// 2 číslicemi nebo rozsah (1922, 68–69), číslo domu (čp. 7, No 3), nebo uzavřená závorka či uvozovky.
+// „č. 44 (…“, „roz. Nová“, „sv. Jan“, „10. 6. 1922“ ani „M. Nováková“ větu neukončí.
+const ABBR = new Set(['roz', 'hor', 'dol', 'neb', 'fol', 'str', 'okr', 'odd', 'čís', 'tzv', 'resp', 'mgr', 'ing', 'phdr', 'mudr', 'judr', 'nar', 'zem', 'pokř', 'sňat', 'kat', 'evang', 'círk', 'spol', 'stol', 'př', 'ev']);
+const HOUSE = /^(čp|č|čís|no|n|nro|num)\.?$/i;
+export function sentences(text) {
+  const t = text ?? '';
+  const out = [];
+  let start = 0;
+  for (const m of t.matchAll(/([.!?])\s+(?=[„"(]?\p{Lu})/gu)) {
+    const words = t.slice(start, m.index).split(/\s+/);
+    const raw = words.pop() ?? '';
+    const word = raw.replace(/[()„“"'’]/g, '');
+    const end = m[1] !== '.'
+      || /[)“"’]$/.test(raw)
+      || (/^\p{L}{3,}$/u.test(word) && !ABBR.has(word.toLowerCase()))
+      || /^\d{2,}([–-]\d+)?$/.test(word)
+      || (/^\d+$/.test(word) && HOUSE.test(words.pop() ?? ''));
+    if (end) {
+      out.push(t.slice(start, m.index + 1).trim());
+      start = m.index + m[0].length;
+    }
+  }
+  out.push(t.slice(start).trim());
+  return out.filter(Boolean);
+}

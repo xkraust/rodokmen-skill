@@ -67,6 +67,7 @@ main.wider { max-width: none; }   /* mapa: přes celou šířku okna (Česko a S
   .person-portrait { justify-self: center; }
 }
 .note { background: #fff8ea; border-left: 3px solid #efb45f; padding: 0.6rem 0.9rem; border-radius: 4px; }
+.note .sentence { display: block; }   /* poznámka u osoby: každá věta na novém řádku */
 
 .person-link { text-decoration: none; }
 .person-link .yrs { color: var(--muted); font-size: 0.88em; margin-left: 0.3em; white-space: nowrap; }

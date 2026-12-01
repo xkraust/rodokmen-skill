@@ -6,6 +6,12 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.13.11 – 1. 12. 2026
+
+**Nové**
+- Poznámka na stránce osoby má každou větu na novém řádku, dlouhé poznámky se lépe čtou. Zkratky jako „č. 44“,
+  „roz. Nová“, „Hor. Bříza“ nebo data „10. 6. 1922“ větu nerozdělí.
+
 ## 0.13.10 – 1. 12. 2026
 
 **Opravy**

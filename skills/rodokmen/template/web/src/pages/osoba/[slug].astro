@@ -4,7 +4,7 @@ import PersonLink from '../../components/PersonLink.astro';
 import Record from '../../components/Record.astro';
 import Pedigree from '../../components/Pedigree.astro';
 import MobileTree from '../../components/MobileTree.astro';
-import { people, families, lineByK, records, dateKey, href, statusClass, birthOf, factWithAge } from '../../lib/data.js';
+import { people, families, lineByK, records, dateKey, href, statusClass, birthOf, factWithAge, sentences } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(people).map((slug) => ({ params: { slug } }));
@@ -46,7 +46,7 @@ const portraitImage = portrait ? `${encodeURIComponent(portrait.img)}.jpg` : nul
       </figure>
     )}
   </div>
-  {p.note && <p class="note">{p.note}</p>}
+  {p.note && <p class="note">{sentences(p.note).map((s) => <><span class="sentence">{s}</span>{' '}</>)}</p>}
 
   <h2>Rodina</h2>
   <div class="grid2">
