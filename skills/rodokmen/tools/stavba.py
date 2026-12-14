@@ -36,7 +36,7 @@ VYNECHAT = {
     ".git", ".skill_sablona", "pracovni", ".claude",
     "web/node_modules", "web/dist", "web/.astro", "web/.netlify", "web/.wrangler",
     "web/src/data/site.json", "web/src/generated", "web/public/img", "web/public/zdroje",
-    "web/public/prihlaseni.html", "web/nginx.conf", "web/netlify/edge-functions", "web/cloudflare/worker.js",
+    "web/public/prihlaseni.html", "web/nginx.conf", "web/apache.htaccess", "web/netlify/edge-functions", "web/cloudflare/worker.js",
     "web/wrangler.jsonc",
 }
 VYNECHAT_JMENA = {"__pycache__", "desktop.ini", "Thumbs.db", ".DS_Store", ".stavba.json"}
