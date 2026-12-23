@@ -6,3 +6,10 @@ CLAUDE.local.md
 
 # pracovní soubory a mezipaměť nástrojů (vznikají při spuštění nástrojů ze složky skillu)
 skills/rodokmen/pracovni/
+
+.cache/
+.idea/
+.temp/
+
+# výstup tests/drobne (fan_chart.py) při spuštění s kořenem skillu
+/skills/rodokmen/rodokmen_vejir.*

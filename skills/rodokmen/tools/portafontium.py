@@ -16,8 +16,6 @@ Použití (z kořene projektu `python3 -I tools/portafontium.py …`, na Windows
                                                 x0,y0,x1,y1 = jen výřez (zlomky 0..1)
   portafontium.py link <kniha> <snímek>      -> trvalý odkaz na snímek (pole „odkaz“ v zaznamy.json)
   portafontium.py svazek <kniha>             -> zapíše svazek do data/svazky.json (klíč pf_<kniha>)
-Úřední knihy (gruntovní knihy, urbáře) najdeš v prohlížeči: portafontium.eu → Vyhledávání → Úřední knihy
-(Místo = obec, Typ knihy = pozemková kniha); adresu knihy pak předej příkazům výše.
 Sčítání lidu 1857–1921 (sčítací operáty SOA Plzeň a okresních archivů, reference/scitani.md):
   portafontium.py scitani                    -> přehled: archiv | soudní okres | roky
   portafontium.py scitani <obec> [okres]     -> rok | obec (i osada jiné obce) | domů | id prvního domu | id souhrnu
@@ -25,6 +23,8 @@ Sčítání lidu 1857–1921 (sčítací operáty SOA Plzeň a okresních archiv
                                                 (jen poslední rok, asi 6 minut – stránky se ukládají, podruhé hned)
   portafontium.py domy <id>                  -> čísla popisná sady: čp. | id stránky domu; tentýž dům v jiných letech
   info / snimek / link / svazek <id> …       -> totéž co u knih, místo <kniha> číslo stránky domu (id z „domy“)
+Úřední knihy (gruntovní knihy, urbáře) najdeš v prohlížeči: portafontium.eu → Vyhledávání → Úřední knihy
+(Místo = obec, Typ knihy = pozemková kniha); adresu knihy pak předej příkazům výše.
 Snímek = pořadové číslo náhledu v prohlížeči portálu (1, 2, 3…). Stránky knih se ukládají do pracovni/.cache_pf/.
 Ber ohled na server: stahuj jen snímky, které čteš.
 """
@@ -123,9 +123,10 @@ def text(s):
 
 def adresa(kniha):
     """(kniha, cesta na portálu): matrika „dolni-bela-17“ → /register/soap-pn/…, úřední kniha
-    „soap-kt/am-kolinec/k05“ (i celá adresa …/amtsbuch/…) → /amtsbuch/soap-kt/am-kolinec/k05,
-    číslo domu ze sčítání lidu „34427048“ → /iipimage/34427048."""
+    „soap-kt/am-kolinec/k05“ (i celá adresa …/amtsbuch/…) → /amtsbuch/soap-kt/am-kolinec/k05."""
     k = kniha.split("?")[0].split("#")[0].strip("/")
+    if k.isdigit():   # číslo = stránka domu ze sčítání lidu (/iipimage/<id>)
+        return k, f"/iipimage/{k}"
     if "amtsbuch/" in k:
         k = k.split("amtsbuch/", 1)[1].strip("/")
         if k.count("/") != 2:
@@ -133,9 +134,7 @@ def adresa(kniha):
     elif k.count("/") == 2 and not k.startswith(("http", "www.", "register")):
         pass   # archiv/fond/kniha
     else:
-        k = k.split("/")[-1]
-        # číslo = stránka domu ze sčítání lidu, jinak kniha matriky
-        return k, f"/iipimage/{k}" if k.isdigit() else f"/register/{ARCHIV}/{k}"
+        return k.split("/")[-1], f"/register/{ARCHIV}/{k.split('/')[-1]}"
     return k, f"/amtsbuch/{k}"
 
 
@@ -399,9 +398,11 @@ def svazek(kniha):
     d = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
     if kniha.isdigit():   # dům ze sčítání lidu
         kod = scans[0].split("/")[1] if scans and scans[0].count("/") > 1 else ""
-        klic, archiv = f"pf_{kniha}", f"{ARCHIVY_SCITANI.get(kod, 'SOA Plzeň')} – sčítací operáty"
+        klic = "pf_" + kniha
+        archiv = f"{ARCHIVY_SCITANI.get(kod, 'SOA Plzeň')} – sčítací operáty"
         sig = re.sub(r"^Census", "Sčítání lidu", fields.get("Název", kniha)).replace("Nr.", "čp.")
-        typ, popis = "", fields.get("Okres", "")
+        typ = ""
+        popis = fields.get("Okres", "")
         url = f"{BASE}/iipimage/{kniha}"
     elif "/" in kniha:   # úřední kniha: archiv a fond z popisu knihy
         klic = "pf_" + kniha.replace("/", "_")

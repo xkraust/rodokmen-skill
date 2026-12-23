@@ -37,7 +37,7 @@ VYNECHAT = {
     "web/node_modules", "web/dist", "web/.astro", "web/.netlify", "web/.wrangler",
     "web/src/data/site.json", "web/src/generated", "web/public/img", "web/public/zdroje",
     "web/public/prihlaseni.html", "web/nginx.conf", "web/apache.htaccess", "web/netlify/edge-functions", "web/cloudflare/worker.js",
-    "web/wrangler.jsonc",
+    "web/wrangler.jsonc", "web/.ramecky_zdroju.json",
 }
 VYNECHAT_JMENA = {"__pycache__", "desktop.ini", "Thumbs.db", ".DS_Store", ".stavba.json"}
 BUILD = ("node_modules", "dist", ".astro", ".netlify", ".wrangler")   # složky ve web/, které na Disk nepatří

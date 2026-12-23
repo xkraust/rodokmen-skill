@@ -2,7 +2,7 @@
 """Fulltext v digitální knihovně Kramerius (API v5): Národní knihovna ČR, s --armada vojenská knihovna MO.
 
 Použití:
-  kramerius.py [--armada] 'SOLR_DOTAZ' [počet]       hledá ve stránkách; u nálezu vypíše odkaz do prohlížeče
+  kramerius.py [--armada] 'SOLR_DOTAZ' [počet] [--verejna]   hledá ve stránkách; u nálezu vypíše odkaz do prohlížeče
   kramerius.py [--armada] --text <uuid|odkaz>        celý OCR text stránky
   kramerius.py [--armada] --snimek <uuid|odkaz> <soubor.jpg>   stáhne snímek stránky (existující soubor nepřepíše)
 
@@ -10,7 +10,9 @@ Příklady:
   kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1860 TO 1920]'
   kramerius.py --armada 'text_ocr:"Nowak Johann 1885"~15'      seznamy ztrát, vojenské matriky (reference/portaly.md)
 
---armada = kramerius.army.cz (Digitální studovna Ministerstva obrany ČR; vojáci, hlavně 1. světová válka)."""
+--armada = kramerius.army.cz (Digitální studovna Ministerstva obrany ČR; vojáci, hlavně 1. světová válka).
+Ukáže i neveřejná díla a označí je NEVEŘEJNÉ: úryvek je cenná stopa, ale celý text strany server nevydá (HTTP 403) –
+uživatel ho otevře v knihovně nebo se čtenářským účtem. --verejna: jen veřejná díla."""
 import json, os, re, sys, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import slusne  # noqa: E402,F401 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 
@@ -55,8 +57,8 @@ def odkaz(base, doc):
     return f"{base}/view/{rodic}?page={pid}" if rodic and rodic != pid else f"{base}/view/{pid}"
 
 
-def hledej(base, dotaz, pocet):
-    p = {"q": f"({dotaz}) AND fedora.model:page",   # závorky: OR v dotazu nesmí obejít omezení na stránky
+def hledej(base, dotaz, pocet, verejna=False):
+    p = {"q": f"({dotaz}) AND fedora.model:page" + (" AND dostupnost:public" if verejna else ""),   # závorky: OR v dotazu nesmí obejít omezení na stránky
          "fl": "PID,parent_pid,root_title,root_pid,datum_str,details,dostupnost", "rows": pocet, "wt": "json",
          "hl": "true", "hl.fl": "text_ocr", "hl.fragsize": "250", "hl.snippets": "3"}
     d = json.loads(stahni(base + "/search/api/v5.0/search?" + urllib.parse.urlencode(p)))
@@ -65,7 +67,8 @@ def hledej(base, dotaz, pocet):
     for x in d["response"]["docs"]:
         det = x.get("details")
         det = " ".join(" ".join(det if isinstance(det, list) else [str(det or "")]).replace("##", " ").split())
-        print("-", x.get("datum_str"), "|", str(x.get("root_title"))[:60], "|", det, "|", x["PID"], "|", x.get("dostupnost"))
+        print("-", x.get("datum_str"), "|", str(x.get("root_title"))[:60], "|", det, "|", x["PID"], "|",
+              "public" if x.get("dostupnost") == "public" else f"NEVEŘEJNÉ ({x.get('dostupnost')})")
         print("   ", odkaz(base, x))
         h = " ".join(" | ".join(hl.get(x["PID"], {}).get("text_ocr", [])).split())[:400]
         if h:
@@ -100,8 +103,11 @@ def snimek(base, zadani, soubor):
 
 def main(argv):
     base = ARMADA if "--armada" in argv else NKP
-    argv = [a for a in argv if a != "--armada"]
+    verejna = "--verejna" in argv
+    argv = [a for a in argv if a not in ("--armada", "--verejna")]
     if not argv or argv[0] in ("-h", "--help"):
+        sys.exit(__doc__)
+    if argv[0].startswith("--") and verejna:   # --verejna patří jen k hledání
         sys.exit(__doc__)
     if argv[0] == "--text" and len(argv) == 2:
         return text(base, argv[1])
@@ -109,7 +115,7 @@ def main(argv):
         return snimek(base, argv[1], argv[2])
     if argv[0].startswith("--") or len(argv) > 2 or (len(argv) == 2 and not argv[1].isdigit()):
         sys.exit(__doc__)
-    hledej(base, argv[0], argv[1] if len(argv) == 2 else "30")
+    hledej(base, argv[0], argv[1] if len(argv) == 2 else "30", verejna)
 
 
 if __name__ == "__main__":

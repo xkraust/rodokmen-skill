@@ -91,6 +91,16 @@ out, konec = spust(["--armada", "text_ocr:Nowak AND datum_begin:[1914 TO 1918]"]
                    json.dumps({"response": {"numFound": 0, "docs": []}}).encode())
 check("nic nenalezeno s datum_begin: rada", "nemají datum_begin" in out, out)
 
+neverejne = json.loads(odp)
+neverejne["response"]["docs"][1]["dostupnost"] = "private"
+out, konec = spust(['text_ocr:"Nowak"'], json.dumps(neverejne).encode())
+check("neveřejné dílo je ve výpisu označené, veřejné ne", "| NEVEŘEJNÉ (private)" in out and f"{STRANKA} | public" in out, out)
+check("bez --verejna hledá i neveřejná díla", "dostupnost:public" not in parametry().get("q", ""), parametry())
+for argv in (['text_ocr:"Nowak"', "5", "--verejna"], ["--verejna", "--armada", 'text_ocr:"Nowak"', "5"]):
+    out, konec = spust(argv, odp)
+    check(f"--verejna: jen veřejná díla, jediný dotaz ({argv[0]})", len(VOLANI) == 1 and parametry().get("rows") == "5"
+          and parametry().get("q") == '(text_ocr:"Nowak") AND fedora.model:page AND dostupnost:public', VOLANI)
+
 out, konec = spust(["--armada", "--text", f"https://kramerius.army.cz/view/{CISLO}?page={STRANKA}"],
                    "﻿Nowak Johann 1880-1915".encode("utf-8"))
 check("--text přijme odkaz a vezme uuid stránky", VOLANI[0].endswith(f"/item/{STRANKA}/streams/TEXT_OCR"), VOLANI)
@@ -118,7 +128,8 @@ out, konec = spust(["--armada", "--text", PDF + "@12"])
 check("stránka v PDF nemá text: hláška, žádný dotaz", "PDF" in str(konec) and not VOLANI, konec)
 out, konec = spust(["--text", "neco"])
 check("nesmyslné uuid: hláška, žádný dotaz", "není uuid" in str(konec) and not VOLANI, konec)
-for argv in ([], ["--help"], ["--armada"], ["--neznamy"], ["dotaz", "mnoho"], ["--snimek", STRANKA]):
+for argv in ([], ["--help"], ["--armada"], ["--neznamy"], ["dotaz", "mnoho"], ["--snimek", STRANKA],
+             ["dotaz", "--veřejná"], ["--verejna", "--text", STRANKA], ["--verejna"]):
     out, konec = spust(argv)
     check(f"nápověda místo dotazu: {argv}", "Použití:" in str(konec) and not VOLANI, (konec, VOLANI))
 
